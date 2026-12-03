@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { describe, it } = require("node:test");
-const { calculate } = require("../calculator");
+const { calculate, modulo, power, squareRoot } = require("../calculator");
 
 describe("calculate", () => {
   describe("basic arithmetic examples", () => {
@@ -26,6 +26,19 @@ describe("calculate", () => {
       assert.equal(calculate("/", 20, 5), 4);
       assert.equal(calculate("÷", 20, 5), 4);
     });
+
+    it("calculates modulo and powers", () => {
+      assert.equal(calculate("%", 5, 2), 1);
+      assert.equal(calculate("modulo", 10, 3), 1);
+      assert.equal(calculate("%", 10, 3), 1);
+      assert.equal(calculate("power", 2, 3), 8);
+      assert.equal(calculate("**", 2, 3), 8);
+    });
+
+    it("calculates square roots", () => {
+      assert.equal(calculate("squareRoot", 9), 3);
+      assert.equal(calculate("sqrt", 0), 0);
+    });
   });
 
   describe("edge cases", () => {
@@ -44,8 +57,29 @@ describe("calculate", () => {
       assert.throws(() => calculate("/", 20, 0), /Cannot divide by zero/);
     });
 
+    it("rejects modulo by zero", () => {
+      assert.throws(() => calculate("modulo", 10, 0), /Cannot modulo by zero/);
+      assert.throws(() => modulo(10, 0), /Cannot modulo by zero/);
+    });
+
+    it("rejects square roots of negative numbers", () => {
+      assert.throws(() => calculate("squareRoot", -1), /square root of a negative number/);
+      assert.throws(() => squareRoot(-1), /square root of a negative number/);
+    });
+
+    it("exposes the requested operations", () => {
+      assert.equal(modulo(5, 2), 1);
+      assert.equal(power(2, 3), 8);
+      assert.equal(squareRoot(16), 4);
+    });
+
+    it("handles zero and negative exponents", () => {
+      assert.equal(calculate("power", 2, 0), 1);
+      assert.equal(calculate("power", 2, -2), 0.25);
+    });
+
     it("rejects unknown operations", () => {
-      assert.throws(() => calculate("power", 2, 3), /Unknown operation/);
+      assert.throws(() => calculate("unsupported", 2, 3), /Unknown operation/);
       assert.throws(() => calculate("toString", 2, 3), /Unknown operation/);
     });
 

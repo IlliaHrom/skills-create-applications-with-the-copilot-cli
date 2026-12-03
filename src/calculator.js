@@ -1,6 +1,25 @@
 #!/usr/bin/env node
 
-// Supported operations: addition (+), subtraction (-), multiplication (*), and division (/).
+function modulo(a, b) {
+  if (b === 0) {
+    throw new Error("Cannot modulo by zero.");
+  }
+
+  return a % b;
+}
+
+function power(base, exponent) {
+  return base ** exponent;
+}
+
+function squareRoot(n) {
+  if (n < 0) {
+    throw new Error("Cannot calculate the square root of a negative number.");
+  }
+
+  return Math.sqrt(n);
+}
+
 const operations = {
   "+": (left, right) => left + right,
   "-": (left, right) => left - right,
@@ -12,6 +31,12 @@ const operations = {
 
     return left / right;
   },
+  "%": modulo,
+  "**": power,
+};
+
+const unaryOperations = {
+  sqrt: squareRoot,
 };
 
 const operationAliases = {
@@ -19,6 +44,9 @@ const operationAliases = {
   subtract: "-",
   multiply: "*",
   divide: "/",
+  modulo: "%",
+  power: "**",
+  squareRoot: "sqrt",
   "−": "-",
   "×": "*",
   "÷": "/",
@@ -26,8 +54,16 @@ const operationAliases = {
 
 function calculate(operation, left, right) {
   const normalizedOperation = operationAliases[operation] ?? operation;
+  if (Object.hasOwn(unaryOperations, normalizedOperation)) {
+    if (!Number.isFinite(left)) {
+      throw new Error("The operand must be a valid number.");
+    }
+
+    return unaryOperations[normalizedOperation](left);
+  }
+
   if (!Object.hasOwn(operations, normalizedOperation)) {
-    throw new Error(`Unknown operation "${operation}". Use add, subtract, multiply, or divide.`);
+    throw new Error('Unknown operation. Use add, subtract, multiply, divide, modulo, power, or squareRoot.');
   }
 
   const calculateOperation = operations[normalizedOperation];
@@ -39,12 +75,17 @@ function calculate(operation, left, right) {
 }
 
 function main(args) {
-  if (args.length !== 3) {
-    throw new Error("Usage: node src/calculator.js <add|subtract|multiply|divide> <number> <number>");
+  const [operation] = args;
+  const normalizedOperation = operationAliases[operation] ?? operation;
+  const isUnary = Object.hasOwn(unaryOperations, normalizedOperation);
+  if (args.length !== (isUnary ? 2 : 3)) {
+    throw new Error(
+      "Usage: node src/calculator.js <add|subtract|multiply|divide|modulo|power> <number> <number> | squareRoot <number>",
+    );
   }
 
-  const [operation, leftInput, rightInput] = args;
-  const result = calculate(operation, Number(leftInput), Number(rightInput));
+  const [, leftInput, rightInput] = args;
+  const result = calculate(operation, Number(leftInput), isUnary ? undefined : Number(rightInput));
   console.log(result);
 }
 
@@ -57,4 +98,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { calculate };
+module.exports = { calculate, modulo, power, squareRoot };
